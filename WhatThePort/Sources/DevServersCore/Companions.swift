@@ -65,7 +65,8 @@ public enum Companions {
         let port = item.port
         if host == "climate.local" { return false }
         if item.kind.lowercased() == "homeassistant" { return true }
-        if haHosts.contains(host) && (port == 8123 || port == 0) { return true }
+        // HA OS installs since 2026.8 serve Core on 80; older ones on 8123.
+        if haHosts.contains(host) && (port == 80 || port == 8123 || port == 0) { return true }
         return item.title.range(of: "home\\s*assistant", options: [.regularExpression, .caseInsensitive]) != nil && port == 8123
     }
 }

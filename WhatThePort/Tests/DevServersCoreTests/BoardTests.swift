@@ -166,6 +166,16 @@ struct BoardTests {
         #expect(HostTitles.listenerTitle(item(host: "pixel.local", port: 80, project: "web")) == "Pixel")
     }
 
+    @Test func haCoreOnPort80IsHomeAssistant() {
+        // HA OS installs since 2026.8 serve Core on 80; older ones on 8123.
+        for host in ["192.168.0.45", "homeassistant.local"] {
+            #expect(HostTitles.friendlyTitleFor(item(host: host, port: 80)) == "Home Assistant")
+            #expect(Companions.isHomeAssistant(item(host: host, port: 80)))
+        }
+        #expect(HostTitles.friendlyTitleFor(item(host: "192.168.0.45", port: 4357)) != "Home Assistant")
+        #expect(Companions.isHomeAssistant(item(host: "192.168.0.45", port: 4357)) == false)
+    }
+
     @Test func mergeDedupeAliasAndOfflineHelpers() {
         let local = LocalServer(url: "http://localhost:3000", pid: 9, port: 3000, project: "site", command: "node")
         let lanHA = item(title: "Home Assistant", url: "http://192.168.0.45:8123", host: "192.168.0.45", port: 8123, source: "lan")

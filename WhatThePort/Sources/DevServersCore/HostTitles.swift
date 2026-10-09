@@ -168,7 +168,8 @@ public enum HostTitles {
             return "Droppic"
         }
         if port == 8765 || host == "p1s.local" { return "P1S" }
-        if port == 8123 && (host == "homeassistant.local" || host == "192.168.0.45") { return "Home Assistant" }
+        // HA OS installs since 2026.8 serve Core on 80; older ones on 8123.
+        if (port == 80 || port == 8123) && (host == "homeassistant.local" || host == "192.168.0.45") { return "Home Assistant" }
         if host == "monster.local" {
             if port == 3232 || port == 6053 { return "Monster" }
             return "Monster Settings"
