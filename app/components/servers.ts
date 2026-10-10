@@ -195,7 +195,7 @@ export const DEMO_GROUPS: { title: string; rows: ExtraRow[] }[] = [
     title: 'Pinned',
     rows: [
       { id: 'dialdash', port: '7878', name: 'DialDash', detail: 'Pushes DialDash / screen-dial data into the tray bridge' },
-      { id: 'led', port: '5177', name: 'LED Round Dial', detail: 'Browser twin for the LED Round Dial' },
+      { id: 'buddy', port: '5177', name: 'Buddy', detail: 'Browser companion for Buddy (tiles)' },
     ],
   },
   {

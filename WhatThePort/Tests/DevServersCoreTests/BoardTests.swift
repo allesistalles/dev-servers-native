@@ -38,7 +38,10 @@ struct BoardTests {
         #expect(KnownHelpers.matchKnownHelper(clip)?.id == "blackberry-clip")
 
         let vite = item(host: "localhost", port: 5177, project: "site", command: "node")
-        #expect(KnownHelpers.matchKnownHelper(vite)?.id == "led-round-dial")
+        #expect(KnownHelpers.matchKnownHelper(vite)?.id == "buddy")
+        #expect(KnownHelpers.matchKnownHelper(item(host: "localhost", cwd: "/Users/roy/all cloned from github/tiles/companion"))?.id == "buddy")
+        #expect(KnownHelpers.matchKnownHelper(item(host: "localhost", project: "buddy-companion"))?.id == "buddy")
+        #expect(KnownHelpers.matchKnownHelper(item(host: "stash-buddy.local", port: 8080)) == nil)
 
         let translator = item(host: "localhost", port: 8787, cwd: "/Users/roy/translator", command: "node")
         #expect(KnownHelpers.matchKnownHelper(translator) == nil)
@@ -55,7 +58,7 @@ struct BoardTests {
     @Test func firmwareAndLanItems() {
         let ota = DnsSdParse.lanItem(
             service: DnsSdService(instance: "dial", type: "_esphomelib._tcp", domain: "local.", kind: "esphome"),
-            target: DnsSdTarget(host: "led-round-dial.local", port: 6053, address: "192.168.0.20")
+            target: DnsSdTarget(host: "buddy.local", port: 6053, address: "192.168.0.20")
         )
         #expect(ota?.openable == false)
         #expect(ota?.url.isEmpty == true)
@@ -109,10 +112,10 @@ struct BoardTests {
              "Pushes DialDash / screen-dial data into the tray bridge — Kill unloads the LaunchAgent so it stays off until Start"),
             (running("Blackberry web", port: 8888, cwd: "/Users/roy/all cloned from github/blackberry 1/mac/web", command: "python3", args: ["server.py"], agent: "com.roy.bb-hub"),
              "Blackberry Mac web UI — Kill unloads the LaunchAgent so it stays off until Start"),
-            (running("LED Round Dial", port: 5177, cwd: "/Users/roy/led-round-dial/companion", command: "npm", args: ["run", "dev"]),
-             "Browser twin for the LED Round Dial (moods/music via Home Assistant) — Kill stops the companion if local; Start is available after Kill"),
-            (item(title: "led-round-dial", host: "led-round-dial.local", port: 6053, openable: false, kind: "esphome", label: "ESPHome"),
-             "Physical LED Round Dial on ESPHome API (:6053) — not a web page; open the companion on :5177 when it’s running"),
+            (running("Buddy", port: 5177, cwd: "/Users/roy/tiles/companion", command: "npm", args: ["run", "dev"]),
+             "Browser companion for Buddy (tiles) — Kill stops the companion if local; Start is available after Kill"),
+            (item(title: "buddy", host: "buddy.local", port: 6053, openable: false, kind: "esphome", label: "ESPHome"),
+             "Buddy desk box on ESPHome API (:6053) — not a web page; open the companion on :5177 when it’s running"),
             (running("Claude-mem", port: 37777, command: "bun", args: ["worker-service.cjs"], agent: "com.claude-mem.worker"),
              "Background memory/worker daemon for Claude-mem — Kill unloads the LaunchAgent so it stays off until Start"),
             (running("Droppic", port: 8787, cwd: "/Users/roy/mx keys dial and screen/helper", agent: "com.roykorkomaz.mx-keys-image-helper"),
@@ -203,7 +206,7 @@ struct BoardTests {
         let openable = item(url: "http://pixel.local", host: "pixel.local", port: 80, source: "lan")
         #expect(CardActions.canOpen(openable))
         #expect(!CardActions.canKill(openable))
-        let down = KnownHelpers.offlineItem(KnownHelpers.byId("led-round-dial")!)
+        let down = KnownHelpers.offlineItem(KnownHelpers.byId("buddy")!)
         let flagged = ControlFlags.apply(down)
         #expect(CardActions.canStart(flagged))
         #expect(!CardActions.canOpen(flagged))
@@ -309,7 +312,7 @@ struct BoardTests {
             LanSighting(instance: "Home", host: "homeassistant.local", port: 8123, kind: "homeassistant", address: "192.168.0.45"),
             LanSighting(instance: "sidecoffee-dial", host: "sidecoffee-dial.local", port: 3232, kind: "arduino", address: "192.168.0.90"),
             LanSighting(instance: "bedside-dial", host: "bedside-dial.local", port: 6053, kind: "esphome"),
-            LanSighting(instance: "led-round-dial", host: "led-round-dial.local", port: 6053, kind: "esphome"),
+            LanSighting(instance: "buddy", host: "buddy.local", port: 6053, kind: "esphome"),
             LanSighting(instance: "printstatus", host: "printstatus.local", port: 6053, kind: "esphome"),
             LanSighting(instance: "p1s-tft", host: "p1s-tft.local", port: 3232, kind: "arduino"),
             LanSighting(instance: "stash-buddy", host: "stash-buddy.local", port: 3232, kind: "arduino"),
@@ -331,7 +334,7 @@ struct BoardTests {
             PortProbe(host: host, port: 80, up: true, htmlTitle: title, address: ip)
         }
         probes.append(PortProbe(host: "homeassistant.local", port: 8123, up: true, address: "192.168.0.45"))
-        for host in ["bedside-dial.local", "led-round-dial.local", "printstatus.local", "p1s-tft.local", "stash-buddy.local", "staufenplatz-eink.local"] {
+        for host in ["bedside-dial.local", "buddy.local", "printstatus.local", "p1s-tft.local", "stash-buddy.local", "staufenplatz-eink.local"] {
             probes.append(PortProbe(host: host, port: 80, up: false))
         }
 
@@ -361,11 +364,15 @@ struct BoardTests {
         #expect(found("homeassistant.local")?.port == 80)
         #expect(found("sidecoffee-dial.local")?.openable == true)
         #expect(found("sidecoffee-dial.local")?.url == "http://sidecoffee-dial.local")
-        for host in ["bedside-dial.local", "led-round-dial.local", "printstatus.local", "p1s-tft.local", "stash-buddy.local", "staufenplatz-eink.local"] {
+        for host in ["bedside-dial.local", "buddy.local", "printstatus.local", "p1s-tft.local", "stash-buddy.local", "staufenplatz-eink.local"] {
             #expect(found(host)?.openable == false)
             #expect(found(host)?.url.isEmpty == true)
         }
-        #expect(found("led-round-dial.local")?.label == "ESPHome")
+        #expect(found("buddy.local")?.label == "ESPHome")
+        #expect(Companions.matchLanCompanion(found("buddy.local")!)?.id == "buddy")
+        #expect(Companions.matchLanCompanion(found("stash-buddy.local")!) == nil)
+        #expect(Companions.matchLanCompanion(item(title: "Stash Buddy", host: "stash-buddy.local", port: 8080)) == nil)
+        #expect(Companions.matchLanCompanion(running("Buddy", port: 5177)) == nil)
         #expect(found("p1s-tft.local")?.label == "Arduino OTA")
 
         let seeds = HostTitles.mergeSeedHosts()

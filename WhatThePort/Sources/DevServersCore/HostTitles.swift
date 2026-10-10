@@ -20,7 +20,7 @@ public enum HostTitles {
         "flip-clock.local",
         "sidecoffee-dial.local",
         "bedside-dial.local",
-        "led-round-dial.local",
+        "buddy.local",
         "printstatus.local",
         "p1s-tft.local",
         "staufenplatz-eink.local",
@@ -162,7 +162,7 @@ public enum HostTitles {
         }
         if port == 7878 || hay.range(of: "dialdash|mac_bridge|mac-bridge", options: .regularExpression) != nil { return "DialDash" }
         if port == 37777 || (hay.contains("claude-mem") && hay.contains("worker-service.cjs")) { return "Claude-mem" }
-        if port == 5177 || (hay.contains("led-round-dial") && hay.contains("companion")) { return "LED Round Dial" }
+        if port == 5177 || hay.contains("tiles/companion") || hay.contains("buddy-companion") { return "Buddy" }
         if port == 8787 || host == "droppic.local" {
             if hay.range(of: "\\btranslat", options: .regularExpression) != nil { return "Translator" }
             return "Droppic"

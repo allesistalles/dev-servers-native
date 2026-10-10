@@ -81,7 +81,7 @@ export function SectionCopy({ index, stars }: { index: number; stars: number | n
           <PortLabel port="3232" colon="idle" label="OTA" />
           <h2 className={styles.headline}>No page means firmware only.</h2>
           <p className={styles.body}>
-            bedside-dial, led-round-dial, printstatus and the other ESP32s that do not answer HTTP stay on the board
+            bedside-dial, buddy, printstatus and the other ESP32s that do not answer HTTP stay on the board
             without Open. They are one card per host, not a second row for each Bonjour type.
           </p>
         </div>

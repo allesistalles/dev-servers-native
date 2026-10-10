@@ -60,7 +60,7 @@ public enum KnownHelpers {
         HelperSpec(id: "droppic", title: "Droppic", port: 8787, cwdCandidates: ["all cloned from github/mx keys dial and screen/helper", "mx keys dial and screen/helper"], command: "node", args: ["--env-file=.env", "src/server.mjs"], launch: "the Droppic helper", launchAgent: "com.roykorkomaz.mx-keys-image-helper"),
         HelperSpec(id: "p1s", title: "P1S", port: 8765, cwdCandidates: ["all cloned from github/tiny-desk-thing/bridge", "tiny-desk-thing/bridge"], command: "uvicorn", args: ["main:app", "--host", "0.0.0.0", "--port", "8765"], launch: "the P1S Live Build helper", launchAgent: "com.tinydeskthing.bridge"),
         HelperSpec(id: "claude-mem", title: "Claude-mem", port: 37777, command: "bun", args: ["--daemon"], launch: "the Claude-mem worker daemon", launchAgent: "com.claude-mem.worker"),
-        HelperSpec(id: "led-round-dial", title: "LED Round Dial", port: 5177, cwdCandidates: ["all cloned from github/led-round-dial/companion", "led-round-dial/companion"], command: "npm", args: ["run", "dev"], launch: "the LED Round Dial companion"),
+        HelperSpec(id: "buddy", title: "Buddy", port: 5177, cwdCandidates: ["all cloned from github/tiles/companion", "tiles/companion"], command: "npm", args: ["run", "dev"], launch: "the Buddy companion"),
     ]
 
     public static func byId(_ id: String) -> HelperSpec? { all.first { $0.id == id } }
@@ -95,8 +95,8 @@ public enum KnownHelpers {
         if port == 37777 || (hay.contains("claude-mem") && hay.contains("worker-service.cjs")) {
             return helpers.first { $0.id == "claude-mem" }
         }
-        if port == 5177 || (hay.contains("led-round-dial") && hay.contains("companion")) {
-            return helpers.first { $0.id == "led-round-dial" }
+        if port == 5177 || hay.contains("tiles/companion") || hay.contains("buddy-companion") {
+            return helpers.first { $0.id == "buddy" }
         }
         if (port == 8787 || hay.range(of: "droppic|mx-keys-image-helper", options: .regularExpression) != nil) && hay.range(of: "translat", options: .regularExpression) == nil {
             return helpers.first { $0.id == "droppic" }

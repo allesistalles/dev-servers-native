@@ -146,7 +146,7 @@ This environment is Linux. `swift test --filter DevServersCoreTests` builds and 
 
 The Electron repo was not readable from the build environment. The rules below follow the pasted `companions.js`, `hosts.js`, `mdns.js`, `probe.js`, `board.js`, `control.js`, `launch-agents.js`, `actions.js` and `known-helpers.js` excerpts, and `DevServersCoreTests` covers the pure parts.
 
-- Known helpers are the curated list: Blackberry web, static and clip as three cards, DialDash, Droppic, Translator, P1S, Claude-mem and LED Round Dial. Port 5177 is the dial even when the process is Vite. HTTP LaunchAgents that are not on that list are added beside it. Agents with no port are not Stopped cards. Sidecars (Claude/OpenCode forwarders, P1S mdns, P1S menubar) show only while running.
+- Known helpers are the curated list: Blackberry web, static and clip as three cards, DialDash, Droppic, Translator, P1S, Claude-mem and Buddy. Port 5177 is Buddy's companion (`tiles/companion`) even when the process is Vite. HTTP LaunchAgents that are not on that list are added beside it. Agents with no port are not Stopped cards. Sidecars (Claude/OpenCode forwarders, P1S mdns, P1S menubar) show only while running.
 - Spotify and `rapportd` become one system row per process name. Those rows are not stoppable.
 - Kill runs `launchctl bootout gui/<uid>/<label>`, then SIGTERM, then SIGKILL, then `/bin/kill -9`. Start runs `launchctl bootstrap` and `kickstart -k`, or the helper’s start command when there is no agent. Open uses the card URL. Firmware-only ports 3232 and 6053 have no Open button.
 - There is no `wtp` command and no in-app updater.

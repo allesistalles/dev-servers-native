@@ -15,14 +15,15 @@ public enum Companions {
     public static let firmwareOnlyPorts = [3232, 6053]
     public static let lanCompanions: [LanCompanion] = [
         LanCompanion(
-            id: "led-round-dial",
-            match: "led-round-dial|led_round_dial",
+            id: "buddy",
+            // Case-sensitive whole token: the host/instance "buddy", never "stash-buddy" or the title "Stash Buddy".
+            match: "(?-i)(?:^|\\s)buddy(?:\\.local)?\\.?(?=\\s|$)",
             host: "localhost",
             port: 5177,
             path: "/",
-            title: "LED Round Dial",
-            description: "Browser twin for the LED Round Dial (moods/music via Home Assistant)",
-            otaDescription: "Physical LED Round Dial on ESPHome API (:6053) — not a web page; open the companion on :5177 when it’s running"
+            title: "Buddy",
+            description: "Browser companion for Buddy (tiles)",
+            otaDescription: "Buddy desk box on ESPHome API (:6053) — not a web page; open the companion on :5177 when it’s running"
         ),
     ]
 

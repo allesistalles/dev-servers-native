@@ -40,7 +40,7 @@ public struct ProbeJob: Equatable, Sendable {
 public enum BoardMerge {
     public static let pinnedTitles = [
         "Blackberry web", "Blackberry static", "Blackberry clip", "DialDash", "Claude-mem",
-        "Droppic", "P1S", "LED Round Dial", "Home Assistant",
+        "Droppic", "P1S", "Buddy", "Home Assistant",
     ]
     public static let fleetTitles = [
         "Pixel", "Climate", "Shorty", "Solly", "Flip clock", "8x8", "Monster Settings", "Monster", "Home Assistant",
@@ -134,17 +134,13 @@ public enum BoardMerge {
         if helper == "Blackberry clip" {
             return withKill("Clipboard helper for the Blackberry Mac workflow", killable, bits)
         }
-        let ledRound = hasSlug(slugs, "led-round-dial", "led_round_dial") || hay.range(of: "led-round-dial", options: .regularExpression) != nil
         let lanCompanion = Companions.matchLanCompanion(item)
-        let companion = item.port == 5177 || helper == "LED Round Dial" || (ledRound && hay.range(of: "companion", options: .regularExpression) != nil)
+        let companion = item.port == 5177 || helper == "Buddy" || hasSlug(slugs, "buddy-companion") || hay.contains("tiles/companion")
         if companion && !ota {
-            return withKill(lanCompanion?.description ?? "Browser twin for the LED Round Dial (moods/music via Home Assistant)", killable, KillBits(companion: true, restartable: restartable, launchAgent: hasAgent))
+            return withKill(lanCompanion?.description ?? "Browser companion for Buddy (tiles)", killable, KillBits(companion: true, restartable: restartable, launchAgent: hasAgent))
         }
         if lanCompanion != nil && (ota || Companions.isFirmwareOnlyPort(item.port)) {
             return lanCompanion?.otaDescription ?? ""
-        }
-        if ledRound {
-            return "Physical LED Round Dial on ESPHome API (:6053) — not a web page; open the companion on :5177 when it’s running"
         }
         if helper == "Claude-mem" || hasSlug(slugs, "claude-mem", "claude_mem") || hay.range(of: "claude-mem", options: .regularExpression) != nil || item.port == 37777 {
             return withKill("Background memory/worker daemon for Claude-mem", killable, KillBits(worker: true, restartable: restartable, launchAgent: hasAgent))
@@ -453,8 +449,8 @@ public enum BoardMerge {
         }
         for card in items where isStoppedHelper(card) {
             let title = card.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            if title.range(of: "led round dial", options: [.regularExpression, .caseInsensitive]) != nil {
-                add(card, "Start the LED companion on :5177 to drive the dial from the browser")
+            if title == "Buddy" {
+                add(card, "Start the Buddy companion on :5177 to drive moods from the browser")
             } else {
                 add(card, "Stopped — Start when you need it")
             }
@@ -465,8 +461,8 @@ public enum BoardMerge {
             if !ota { continue }
             if let companion = Companions.matchLanCompanion(card) {
                 if companionIsUp(items, companion) { continue }
-                add(card, companion.id == "led-round-dial"
-                    ? "Start the LED companion on :5177 to drive the dial from the browser"
+                add(card, companion.id == "buddy"
+                    ? "Start the Buddy companion on :5177 to drive moods from the browser"
                     : "Companion not listening on :\(companion.port)")
                 continue
             }
@@ -552,7 +548,8 @@ public enum BoardMerge {
     }
 
     static func isPinned(_ item: BoardItem) -> Bool {
-        item.title.range(of: "^(Blackberry |DialDash|Claude-mem|LED Round Dial|Droppic|Translator|P1S|Home Assistant)", options: [.regularExpression, .caseInsensitive]) != nil
+        // Exact "Buddy": the ESPHome device card is "buddy" and stays unpinned.
+        item.title == "Buddy" || item.title.range(of: "^(Blackberry |DialDash|Claude-mem|Droppic|Translator|P1S|Home Assistant)", options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     static func aliasKey(_ item: BoardItem) -> String {
