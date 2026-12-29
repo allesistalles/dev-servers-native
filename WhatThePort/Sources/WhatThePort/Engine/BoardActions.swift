@@ -6,6 +6,9 @@ import Foundation
 /// the process is signalled, then bootstrap and `kickstart -k` on the way back.
 enum BoardActions {
     static func kill(_ item: BoardItem, uid: Int = Int(getuid())) -> String? {
+        let manager = KnownHelpers.managerOf(item)
+        if !manager.isEmpty { return "\(manager) runs this. Stop or restart it there" }
+
         let pid = item.pid
         let port = item.port
         guard pid > 0, port > 0 else { return "Invalid process id" }
@@ -41,6 +44,7 @@ enum BoardActions {
 
     static func start(_ item: BoardItem, uid: Int = Int(getuid())) -> String? {
         let helper = KnownHelpers.matchKnownHelper(item)
+        if let manager = helper?.managedBy.nilIfEmpty { return "\(manager) runs this. Start it there" }
         let label = helper?.launchAgent.nilIfEmpty ?? item.launchAgent.nilIfEmpty
         guard helper != nil || label != nil, KnownHelpers.isLocalHelperHost(item.host) else {
             return "Start is only available for known helpers"

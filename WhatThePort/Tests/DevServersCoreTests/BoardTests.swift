@@ -108,8 +108,8 @@ struct BoardTests {
         let cases: [(BoardItem, String)] = [
             (item(title: "Home Assistant", url: "http://homeassistant.local:8123", host: "homeassistant.local", port: 8123),
              "Home Assistant on the LAN — lights, climate, and the desk — Kill not available (device)"),
-            (running("DialDash", port: 7878, cwd: "/Users/roy/DialDash/mac_bridge", agent: "com.screendial.tray"),
-             "Pushes DialDash / screen-dial data into the tray bridge — Kill unloads the LaunchAgent so it stays off until Start"),
+            (running("DialDash", port: 7878, cwd: "/Users/roy/DialDash-CYD/mac_bridge"),
+             "Sends this Mac's data to the DialDash — stop or restart it in Desk Hub, on its DialDash page"),
             (running("Blackberry web", port: 8888, cwd: "/Users/roy/all cloned from github/blackberry 1/mac/web", command: "python3", args: ["server.py"], agent: "com.roy.bb-hub"),
              "Blackberry Mac web UI — Kill unloads the LaunchAgent so it stays off until Start"),
             (running("Buddy", port: 5177, cwd: "/Users/roy/tiles/companion", command: "npm", args: ["run", "dev"]),
@@ -211,7 +211,7 @@ struct BoardTests {
         #expect(CardActions.canStart(flagged))
         #expect(!CardActions.canOpen(flagged))
         #expect(!CardActions.canKill(flagged))
-        var running = running("DialDash", port: 7878, agent: "com.screendial.tray")
+        var running = running("Claude-mem", port: 37777, agent: "com.claude-mem.worker")
         running = ControlFlags.apply(running)
         #expect(CardActions.canKill(running))
         #expect(CardActions.canRestart(running))
@@ -220,6 +220,18 @@ struct BoardTests {
         #expect(!CardActions.canKill(system))
         let firmware = item(url: "", host: "monster.local", port: 3232, openable: false)
         #expect(!CardActions.canOpen(firmware))
+    }
+
+    @Test func deskHubRunsDialDash() {
+        let up = ControlFlags.apply(running("DialDash", port: 7878, cwd: "/Users/roy/DialDash-CYD/mac_bridge"))
+        #expect(!CardActions.canKill(up) && !CardActions.canRestart(up) && !CardActions.canStart(up))
+        #expect(!ControlFlags.canKillItem(up) && !ControlFlags.canRestartItem(up))
+        let down = BoardMerge.merge().first { $0.title == "DialDash" }
+        #expect(down?.status == "down")
+        #expect(down.map { CardActions.canStart($0) || KnownHelpers.canStartItem($0) } == false)
+        #expect(down?.description == "Stopped — start it in Desk Hub, on its DialDash page")
+        // another server in that repo is still ours to stop
+        #expect(CardActions.canKill(running("x", port: 5173, cwd: "/Users/roy/DialDash-CYD/tools")))
     }
 
     @Test func launchctlArguments() {

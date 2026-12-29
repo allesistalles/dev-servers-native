@@ -9,8 +9,10 @@ public struct HelperSpec: Equatable, Sendable, Identifiable {
     public var args: [String]
     public var launch: String
     public var launchAgent: String
+    /// The app that runs this helper, when it is not ours to start or stop.
+    public var managedBy: String
 
-    public init(id: String, title: String, port: Int, cwdCandidates: [String] = [], command: String = "", args: [String] = [], launch: String = "", launchAgent: String = "") {
+    public init(id: String, title: String, port: Int, cwdCandidates: [String] = [], command: String = "", args: [String] = [], launch: String = "", launchAgent: String = "", managedBy: String = "") {
         self.id = id
         self.title = title
         self.port = port
@@ -19,6 +21,7 @@ public struct HelperSpec: Equatable, Sendable, Identifiable {
         self.args = args
         self.launch = launch
         self.launchAgent = launchAgent
+        self.managedBy = managedBy
     }
 }
 
@@ -56,7 +59,8 @@ public enum KnownHelpers {
         HelperSpec(id: "blackberry-web", title: "Blackberry web", port: 8888, cwdCandidates: ["all cloned from github/blackberry 1/mac/web", "blackberry 1/mac/web"], command: "python3", args: ["server.py"], launch: "the Blackberry Mac web UI", launchAgent: "com.roy.bb-hub"),
         HelperSpec(id: "blackberry-static", title: "Blackberry static", port: 8899, cwdCandidates: ["all cloned from github/blackberry 1/mac/web", "blackberry 1/mac/web"], command: "python3", args: ["-m", "http.server", "8899", "--bind", "0.0.0.0", "--directory"], launch: "the Blackberry static file server", launchAgent: "com.roy.bb-pages"),
         HelperSpec(id: "blackberry-clip", title: "Blackberry clip", port: 8900, cwdCandidates: ["all cloned from github/blackberry 1/mac/web", "blackberry 1/mac/web"], command: "python3", args: ["clip.py"], launch: "the Blackberry clip helper", launchAgent: "com.roy.bb-clip"),
-        HelperSpec(id: "dialdash", title: "DialDash", port: 7878, cwdCandidates: ["all cloned from github/DialDash/mac_bridge", "DialDash/mac_bridge"], command: "python3", args: ["-u", "bridge.py"], launch: "the DialDash Mac bridge", launchAgent: "com.screendial.tray"),
+        // Desk Hub starts it, and starts it again when it ends. A second copy would fight over the port and the dial.
+        HelperSpec(id: "dialdash", title: "DialDash", port: 7878, launch: "the DialDash Mac bridge", managedBy: "Desk Hub"),
         HelperSpec(id: "droppic", title: "Droppic", port: 8787, cwdCandidates: ["all cloned from github/mx keys dial and screen/helper", "mx keys dial and screen/helper"], command: "node", args: ["--env-file=.env", "src/server.mjs"], launch: "the Droppic helper", launchAgent: "com.roykorkomaz.mx-keys-image-helper"),
         HelperSpec(id: "p1s", title: "P1S", port: 8765, cwdCandidates: ["all cloned from github/tiny-desk-thing/bridge", "tiny-desk-thing/bridge"], command: "uvicorn", args: ["main:app", "--host", "0.0.0.0", "--port", "8765"], launch: "the P1S Live Build helper", launchAgent: "com.tinydeskthing.bridge"),
         HelperSpec(id: "claude-mem", title: "Claude-mem", port: 37777, command: "bun", args: ["--daemon"], launch: "the Claude-mem worker daemon", launchAgent: "com.claude-mem.worker"),
@@ -105,13 +109,20 @@ public enum KnownHelpers {
         return nil
     }
 
+    /// The app that runs this item, or "". Only for the helper's own port on this Mac.
+    public static func managerOf(_ item: BoardItem) -> String {
+        guard let helper = matchKnownHelper(item), !helper.managedBy.isEmpty, item.port == helper.port, isLocalHelperHost(item.host) else { return "" }
+        return helper.managedBy
+    }
+
     public static func canStartItem(_ item: BoardItem?) -> Bool {
         guard let item else { return false }
         if item.pid > 0 { return false }
         if !item.status.isEmpty && item.status != "down" { return false }
         if !isLocalHelperHost(item.host) { return false }
         if item.kind == "system" { return false }
-        return matchKnownHelper(item) != nil || !item.launchAgent.isEmpty
+        if let helper = matchKnownHelper(item) { return helper.managedBy.isEmpty }
+        return !item.launchAgent.isEmpty
     }
 
     public static func offlineItem(_ helper: HelperSpec) -> BoardItem {
@@ -124,7 +135,7 @@ public enum KnownHelpers {
             source: "local",
             status: "down",
             openable: false,
-            startable: !helper.launchAgent.isEmpty || !helper.command.isEmpty || !helper.id.isEmpty,
+            startable: helper.managedBy.isEmpty,
             helperId: helper.id
         )
         if !helper.launchAgent.isEmpty { item.launchAgent = helper.launchAgent }
@@ -181,7 +192,7 @@ public enum KnownHelpers {
         }
         var command = ov.hasCommand ? ov.command : helper.command
         var args = ov.hasArgs ? ov.args : helper.args
-        if !ov.hasCommand && (helper.id == "blackberry-web" || helper.id == "blackberry-clip" || helper.id == "dialdash") {
+        if !ov.hasCommand && (helper.id == "blackberry-web" || helper.id == "blackberry-clip") {
             command = resolvePython(cwd, exists: exists)
         }
         if helper.id == "blackberry-static" && !ov.hasArgs {

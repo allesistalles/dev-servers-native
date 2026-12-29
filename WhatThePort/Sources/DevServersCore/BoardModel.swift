@@ -169,6 +169,7 @@ public enum CardActions {
     }
 
     public static func canKill(_ item: BoardItem) -> Bool {
+        if !KnownHelpers.managerOf(item).isEmpty { return false }
         if item.kind == "system" { return false }
         return item.source == "local" && item.pid > 0
     }

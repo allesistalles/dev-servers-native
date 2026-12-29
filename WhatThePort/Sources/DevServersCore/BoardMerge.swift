@@ -103,7 +103,7 @@ public enum BoardMerge {
         let esphome = isEspHome(item)
         let helper = HostTitles.friendlyTitleFor(item)
         let known = KnownHelpers.matchKnownHelper(item)
-        let restartable = known != nil && killable
+        let restartable = known?.managedBy.isEmpty == true && killable
         let hasAgent = !(known?.launchAgent ?? "").isEmpty || !item.launchAgent.isEmpty
         let bits = KillBits(restartable: restartable, launchAgent: hasAgent)
 
@@ -115,6 +115,11 @@ public enum BoardMerge {
         if Companions.isHomeAssistant(item) {
             return withKill("Home Assistant on the LAN — lights, climate, and the desk", killable)
         }
+        let manager = KnownHelpers.managerOf(item)
+        if !manager.isEmpty {
+            let page = "in \(manager), on its \(known?.title ?? item.title) page"
+            return item.status == "down" ? "Stopped — start it \(page)" : "Sends this Mac's data to the DialDash — stop or restart it \(page)"
+        }
         if item.status == "down" && !killable && (known != nil || item.startable || !item.launchAgent.isEmpty) {
             let who = (known?.launch.isEmpty == false ? known?.launch : nil) ?? item.title
             if hasAgent { return "Stopped — Start launches \(who) (loads the LaunchAgent)" }
@@ -123,7 +128,7 @@ public enum BoardMerge {
         if isDialDeutschTest(item, hay) { return "Stuck Dial Deutsch unit test — safe to Kill" }
         if isDialDeutschRelay(hay) { return withKill("Relays Dial Deutsch desk-voice requests to Vercel", killable) }
         if helper == "DialDash" || isMacBridge(item, slugs, hay) {
-            return withKill("Pushes DialDash / screen-dial data into the tray bridge", killable, KillBits(bridge: true, restartable: restartable, launchAgent: hasAgent))
+            return withKill("Sends this Mac's data to the DialDash", killable, KillBits(bridge: true, restartable: restartable, launchAgent: hasAgent))
         }
         if helper == "Blackberry web" {
             return withKill("Blackberry Mac web UI", killable, bits)

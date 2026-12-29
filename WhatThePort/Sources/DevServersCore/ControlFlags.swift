@@ -4,6 +4,7 @@ import Foundation
 /// `CardActions` is what the card row actually shows.
 public enum ControlFlags {
     public static func canKillItem(_ item: BoardItem) -> Bool {
+        if !KnownHelpers.managerOf(item).isEmpty { return false }
         if item.kind == "system" { return false }
         if !item.source.isEmpty && item.source != "local" { return false }
         if !KnownHelpers.isLocalHelperHost(item.host) && item.source != "local" { return false }
@@ -12,7 +13,8 @@ public enum ControlFlags {
 
     public static func canRestartItem(_ item: BoardItem) -> Bool {
         if !canKillItem(item) || item.status == "down" { return false }
-        return KnownHelpers.matchKnownHelper(item) != nil || !item.launchAgent.isEmpty
+        if let helper = KnownHelpers.matchKnownHelper(item) { return helper.managedBy.isEmpty }
+        return !item.launchAgent.isEmpty
     }
 
     public static func canCopyUrl(_ item: BoardItem) -> Bool {
@@ -34,7 +36,7 @@ public enum ControlFlags {
         if let known = matchRegistry(item, helpers: helpers) {
             if item.helperId.isEmpty { item.helperId = known.id }
             if item.launchAgent.isEmpty, !known.launchAgent.isEmpty { item.launchAgent = known.launchAgent }
-            if KnownHelpers.isLocalHelperHost(item.host) { item.startable = true }
+            if KnownHelpers.isLocalHelperHost(item.host) { item.startable = known.managedBy.isEmpty }
         }
         if canCopyUrl(item) { item.copyable = true }
         if canRestartItem(item) { item.restartable = true }
